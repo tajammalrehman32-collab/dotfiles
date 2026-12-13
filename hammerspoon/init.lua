@@ -2,6 +2,7 @@
 --
 -- Alt+A → toggle the Dock
 -- Alt+C → toggle dark / light mode
+-- 3-finger swipe up/down → volume
 --
 -- Shortcut-only: when hidden the Dock does not slide in on hover.
 -- Screen space is reserved while visible and released while hidden,
@@ -194,6 +195,108 @@ function ToggleDarkMode()
 end
 
 hs.hotkey.bind({ "alt" }, "c", ToggleDarkMode)
+
+-- Three-finger swipe up/down adjusts the output volume continuously.
+-- macOS delivers these as raw trackpad touches; we track three fingers and
+-- convert their vertical movement into small volume steps.
+-- (Mission Control / App Exposé are set to four fingers so this gesture is free.)
+do
+  local GESTURE = hs.eventtap.event.types.gesture
+  local SENSITIVITY = 140 -- volume % per full trackpad height
+  local MAX_STEP = 6      -- cap per touch event, so fast swipes don't jump
+  local DEAD_ZONE = 0.01  -- ignore the first 1% of movement
+
+  local state = { touches = {}, active = false, moved = 0, volume = nil }
+  local lastHUD = 0
+
+  local function showVolume(volume)
+    local now = hs.timer.secondsSinceEpoch()
+    if now - lastHUD < 0.15 then return end
+    lastHUD = now
+    hs.alert.closeAll()
+    hs.alert.show(string.format("Volume %d%%", math.floor(volume + 0.5)), 0.4)
+  end
+
+  local function adjustVolume(delta)
+    local device = hs.audiodevice.defaultOutputDevice()
+    if not device then return end
+
+    if state.volume == nil then
+      state.volume = device:volume() or 50
+    end
+
+    local change = math.max(-MAX_STEP, math.min(MAX_STEP, delta * SENSITIVITY))
+    if math.abs(change) < 0.02 then return end
+
+    state.volume = math.max(0, math.min(100, state.volume + change))
+    if change > 0 and device:muted() then device:setMuted(false) end
+    device:setVolume(state.volume)
+    showVolume(state.volume)
+  end
+
+  volumeSwipeTap = hs.eventtap.new({ GESTURE }, function(event)
+    if event:getType(true) ~= GESTURE then return end
+
+    local live = {}
+    for _, touch in ipairs(event:getTouches() or {}) do
+      if touch.touching and touch.type == "indirect" and touch.normalizedPosition then
+        live[#live + 1] = touch
+      end
+    end
+
+    if #live ~= 3 then
+      state.touches = {}
+      state.active = false
+      state.moved = 0
+      state.volume = nil
+      return
+    end
+
+    local same = true
+    for _, touch in ipairs(live) do
+      if not state.touches[touch.identity] then
+        same = false
+        break
+      end
+    end
+
+    if not same then
+      state.touches = {}
+      for _, touch in ipairs(live) do
+        state.touches[touch.identity] = {
+          x = touch.normalizedPosition.x,
+          y = touch.normalizedPosition.y,
+        }
+      end
+      state.active = false
+      state.moved = 0
+      state.volume = nil
+      return
+    end
+
+    local dx, dy = 0, 0
+    for _, touch in ipairs(live) do
+      local previous = state.touches[touch.identity]
+      dx = dx + (touch.normalizedPosition.x - previous.x)
+      dy = dy + (touch.normalizedPosition.y - previous.y)
+      previous.x = touch.normalizedPosition.x
+      previous.y = touch.normalizedPosition.y
+    end
+    dx, dy = dx / #live, dy / #live
+
+    if not state.active then
+      state.moved = state.moved + math.abs(dy)
+      if state.moved < DEAD_ZONE then return end
+      state.active = true
+    end
+
+    -- Ignore mostly horizontal movement (three-finger space swipes).
+    if math.abs(dy) <= math.abs(dx) then return end
+
+    adjustVolume(dy)
+  end)
+  volumeSwipeTap:start()
+end
 
 -- Quit an app when its last window is closed, so the red close button behaves
 -- like ⌘Q instead of leaving the app running in the Dock.

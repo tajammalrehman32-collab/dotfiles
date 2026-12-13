@@ -33,7 +33,15 @@ Gaps: 8 px between windows, 12 px at screen edges. Change under `gaps` in `.aero
 - `alt+A` — toggle the Dock (and reflow the focused window)
 - `alt+Z` — toggle the menu bar (and reflow the focused window)
 - `alt+C` — toggle dark / light mode system-wide
+- **Three-finger swipe up/down** — smooth volume control. Each event is a small step (max 6% per event) and the whole move is continuous rather than jumping. `SENSITIVITY` in `init.lua` controls how fast it changes (140 = full trackpad height ≈ 140%).
 - **Quit on close** — when the last window of a regular app is closed, the app quits after 2.5 s (10 s grace period after launch). Audio apps, password managers, Finder, and menu-bar apps are excluded via `KEEP_RUNNING` in `init.lua`.
+
+### Trackpad settings
+
+- Vertical three-finger swipe is reserved for volume.
+- Mission Control and App Exposé are set to **four fingers** so they don't fire at the same time:
+  `TrackpadThreeFingerVertSwipeGesture = 0`, `TrackpadFourFingerVertSwipeGesture = 2`.
+- Hammerspoon needs **Accessibility** and **Input Monitoring** permission for the gesture watcher.
 
 ## Restore on a new Mac
 
