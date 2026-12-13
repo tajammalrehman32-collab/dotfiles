@@ -37,7 +37,7 @@ Gaps: 8 px between windows, 12 px at screen edges. Change under `gaps` in `.aero
 ## Restore on a new Mac
 
 ```bash
-git clone git@github.com:tajammalrehman32-collab/dotfiles.git
+git clone https://github.com/tajammalrehman32-collab/dotfiles.git
 cp dotfiles/.aerospace.toml ~/.aerospace.toml
 mkdir -p ~/.hammerspoon
 cp -R dotfiles/hammerspoon/. ~/.hammerspoon/
