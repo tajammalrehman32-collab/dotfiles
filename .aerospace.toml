@@ -1,0 +1,136 @@
+# AeroSpace config — Hyprland-style setup
+# Docs: https://nikitabobko.github.io/AeroSpace/guide
+# Reload: press alt-shift-; then esc, or restart AeroSpace.app
+
+config-version = 2
+
+# Reload automatically whenever this file is saved
+auto-reload-config = true
+
+start-at-login = false
+
+# Keep these like Hyprland's dwindle normalization
+enable-normalization-flatten-containers = true
+enable-normalization-opposite-orientation-for-nested-containers = true
+
+# ---------------------------------------------------------------------------
+# Gaps (Hyprland style: space between windows and screen edges)
+# ---------------------------------------------------------------------------
+# Space between windows
+gaps.inner.horizontal = 8
+gaps.inner.vertical = 8
+
+# Space between windows and the screen edges
+gaps.outer.left = 12
+gaps.outer.bottom = 12
+gaps.outer.top = 12
+gaps.outer.right = 12
+
+# Padding used in accordion layout (keeps it consistent with the gaps above)
+accordion-padding = 8
+
+# Default tiling behavior
+default-root-container-layout = 'tiles'
+default-root-container-orientation = 'auto'
+
+# Move mouse to the monitor that receives focus
+on-focused-monitor-changed = ['move-mouse monitor-lazy-center']
+
+# Workspaces that stay alive even when empty
+persistent-workspaces = [
+    "1", "2", "3", "4", "5", "6", "7", "8", "9"
+]
+
+[mode.main.binding]
+
+    # -----------------------------------------------------------------------
+    # Your custom bindings
+    # -----------------------------------------------------------------------
+    # alt+W  → quit/close the focused window
+    alt-w = 'close'
+
+    # alt+E  → open (or focus) Firefox
+    alt-e = 'exec-and-forget open -a Firefox'
+
+    # alt+Enter → open a new Terminal window
+    alt-enter = '''exec-and-forget osascript -e 'tell application "Terminal" to tell (do script) to activate' '''
+
+    # alt+1  → minimize the focused window (to the Dock)
+    alt-1 = 'macos-native-minimize'
+
+    # alt+F → AeroSpace fullscreen (fills the monitor, no gaps, stays in the tiling space)
+    alt-f = 'fullscreen'
+
+    # alt+shift+F → real macOS fullscreen (own Space, green-button style)
+    alt-shift-f = 'macos-native-fullscreen'
+
+    # -----------------------------------------------------------------------
+    # Focus (vim keys, same as Hyprland)
+    # -----------------------------------------------------------------------
+    alt-h = 'focus left'
+    alt-j = 'focus down'
+    alt-k = 'focus up'
+    alt-l = 'focus right'
+
+    # Move windows with alt+shift+hjkl
+    alt-shift-h = 'move left'
+    alt-shift-j = 'move down'
+    alt-shift-k = 'move up'
+    alt-shift-l = 'move right'
+
+    # Resize
+    alt-minus = 'resize smart -50'
+    alt-equal = 'resize smart +50'
+
+    # Layout switching
+    alt-slash = 'layout tiles horizontal vertical'
+    alt-comma = 'layout accordion horizontal vertical'
+
+    # -----------------------------------------------------------------------
+    # Workspaces
+    # -----------------------------------------------------------------------
+    # Since alt+1 minimizes, workspaces 1-9 live on alt+2 ... alt+9 + alt+0.
+    # (alt+0 switches to workspace 1, the others match their number.)
+    alt-2 = 'workspace 2'
+    alt-3 = 'workspace 3'
+    alt-4 = 'workspace 4'
+    alt-5 = 'workspace 5'
+    alt-6 = 'workspace 6'
+    alt-7 = 'workspace 7'
+    alt-8 = 'workspace 8'
+    alt-9 = 'workspace 9'
+    alt-0 = 'workspace 1'
+
+    # Move focused window to a workspace
+    alt-shift-1 = 'move-node-to-workspace 1'
+    alt-shift-2 = 'move-node-to-workspace 2'
+    alt-shift-3 = 'move-node-to-workspace 3'
+    alt-shift-4 = 'move-node-to-workspace 4'
+    alt-shift-5 = 'move-node-to-workspace 5'
+    alt-shift-6 = 'move-node-to-workspace 6'
+    alt-shift-7 = 'move-node-to-workspace 7'
+    alt-shift-8 = 'move-node-to-workspace 8'
+    alt-shift-9 = 'move-node-to-workspace 9'
+
+    # Jump back to the previous workspace
+    alt-tab = 'workspace-back-and-forth'
+
+    # Move the whole workspace to the next monitor
+    alt-shift-tab = 'move-workspace-to-monitor --wrap-around next'
+
+    # Service mode (esc to leave)
+    alt-shift-semicolon = 'mode service'
+
+# ---------------------------------------------------------------------------
+# Service mode: esc, r=reset layout, f=float, backspace=close all but current
+# ---------------------------------------------------------------------------
+[mode.service.binding]
+    esc = ['reload-config', 'mode main']
+    r = ['flatten-workspace-tree', 'mode main']
+    f = ['layout floating tiling', 'mode main']
+    backspace = ['close-all-windows-but-current', 'mode main']
+
+    alt-shift-h = ['join-with left', 'mode main']
+    alt-shift-j = ['join-with down', 'mode main']
+    alt-shift-k = ['join-with up', 'mode main']
+    alt-shift-l = ['join-with right', 'mode main']
