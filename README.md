@@ -41,6 +41,8 @@ Gaps: 8 px between windows, 12 px at screen edges. Change under `gaps` in `.aero
 - Vertical three-finger swipe is reserved for volume.
 - Mission Control and App Exposé are set to **four fingers** so they don't fire at the same time:
   `TrackpadThreeFingerVertSwipeGesture = 0`, `TrackpadFourFingerVertSwipeGesture = 2`.
+- Apply the four-finger change in **System Settings → Trackpad → More Gestures** and restart the Dock.
+  Writing the `defaults` keys alone may not reach the running gesture engine.
 - Hammerspoon needs **Accessibility** and **Input Monitoring** permission for the gesture watcher.
 
 ## Restore on a new Mac
