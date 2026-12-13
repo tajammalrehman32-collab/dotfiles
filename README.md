@@ -32,6 +32,7 @@ Gaps: 8 px between windows, 12 px at screen edges. Change under `gaps` in `.aero
 
 - `alt+A` — toggle the Dock (and reflow the focused window)
 - `alt+Z` — toggle the menu bar (and reflow the focused window)
+- `alt+C` — toggle dark / light mode system-wide
 - **Quit on close** — when the last window of a regular app is closed, the app quits after 2.5 s (10 s grace period after launch). Audio apps, password managers, Finder, and menu-bar apps are excluded via `KEEP_RUNNING` in `init.lua`.
 
 ## Restore on a new Mac

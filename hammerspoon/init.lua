@@ -1,6 +1,7 @@
 -- ~/.hammerspoon/init.lua
 --
 -- Alt+A → toggle the Dock
+-- Alt+C → toggle dark / light mode
 --
 -- Shortcut-only: when hidden the Dock does not slide in on hover.
 -- Screen space is reserved while visible and released while hidden,
@@ -174,6 +175,25 @@ function ToggleMenuBar()
 end
 
 hs.hotkey.bind({ "alt" }, "z", ToggleMenuBar)
+
+-- Alt+C toggles dark / light appearance system-wide.
+function ToggleDarkMode()
+  local ok, dark = hs.osascript.applescript([[
+    tell application "System Events"
+      tell appearance preferences
+        set dark mode to not dark mode
+        return dark mode
+      end tell
+    end tell
+  ]])
+  if ok then
+    hs.alert.show(dark and "Dark mode" or "Light mode")
+  else
+    hs.alert.show("Dark mode toggle failed. Check Hammerspoon's permission to control System Events.", 6)
+  end
+end
+
+hs.hotkey.bind({ "alt" }, "c", ToggleDarkMode)
 
 -- Quit an app when its last window is closed, so the red close button behaves
 -- like ⌘Q instead of leaving the app running in the Dock.
