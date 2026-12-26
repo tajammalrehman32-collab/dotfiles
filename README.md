@@ -5,6 +5,51 @@ Backup of my macOS window-management setup:
 - **AeroSpace** — tiling window manager (`~/.aerospace.toml`)
 - **Hammerspoon** — Dock/menu-bar toggles and quit-on-close behaviour (`~/.hammerspoon/init.lua`)
 
+## Backed-up apps (`apps/`)
+
+Installable app backups for setting up another Mac. Sources are included where available.
+
+| App | What it is | Backup file | Upstream |
+| --- | --- | --- | --- |
+| DNS Switcher | Menu-bar DNS preset switcher (AdGuard, Cloudflare, Google, Quad9, OpenDNS, CleanBrowsing) | `apps/DNS-Switcher.zip` — built app + Swift source | built locally |
+| Sheer 1.4.2 | Tahoe-style transparent menu bar for macOS 15 Sequoia | `apps/Sheer-1.4.2-source.zip` — source; built app in the [release](https://github.com/tajammalrehman32-collab/dotfiles/releases/tag/sheer-transparent-menubar-v1.0.0) | [AzurLiu/sheer](https://github.com/AzurLiu/sheer) (MIT) |
+| Gray Dither v1 (weak) | Fine grey dither overlay that hides colour banding on 6-bit panels | `apps/Gray-Dither-v1-weak.app.zip` | [gray-dither](https://github.com/tajammalrehman32-collab/gray-dither) |
+| Stats 3.1.4 (iStats) | Menu-bar system monitor: sensors, CPU, GPU, RAM, network, fans (universal: Intel + Apple Silicon) | `apps/Stats-3.1.4.app.zip` | [exelban/stats](https://github.com/exelban/stats) (MIT) |
+
+### Install the backed-up apps
+
+```bash
+git clone https://github.com/tajammalrehman32-collab/dotfiles.git
+cd dotfiles
+
+# DNS Switcher
+unzip apps/DNS-Switcher.zip
+cp -R "DNS-Switcher/DNS Switcher.app" /Applications/
+xattr -dr com.apple.quarantine "/Applications/DNS Switcher.app"
+
+# Gray Dither
+unzip apps/Gray-Dither-v1-weak.app.zip -d /tmp/gray-dither
+cp -R "/tmp/gray-dither/Gray Dither v1 (weak).app" /Applications/
+xattr -dr com.apple.quarantine "/Applications/Gray Dither v1 (weak).app"
+
+# Stats (iStats)
+ditto -x -k apps/Stats-3.1.4.app.zip /Applications/
+xattr -dr com.apple.quarantine /Applications/Stats.app
+
+# Sheer 1.4.2 (macOS 15 Sequoia)
+curl -L -o /tmp/Sheer.dmg https://github.com/tajammalrehman32-collab/dotfiles/releases/download/sheer-transparent-menubar-v1.0.0/Sheer-Transparent-MenuBar.dmg
+hdiutil attach /tmp/Sheer.dmg
+cp -R "/Volumes/Sheer/Sheer.app" /Applications/
+hdiutil detach /Volumes/Sheer
+xattr -dr com.apple.quarantine /Applications/Sheer.app
+```
+
+Use `sudo` if `/Applications` is not writable. DNS Switcher, Gray Dither and Sheer are ad-hoc signed, so the `xattr` step (or right-click → **Open**) is needed on first launch. Sheer needs **Accessibility** permission and, for live wallpapers such as Sequoia, **Screen Recording**. Stats is signed and notarized and keeps its settings in `~/Library/Preferences/eu.exelban.Stats.plist`.
+
+Sheer release SHA256:
+- `Sheer-Transparent-MenuBar.dmg` — `651a991d313022629b7785a8e4280c1b1f1ab8b8ca0a987102565f9303f0d34f`
+- `Sheer-Transparent-MenuBar.zip` — `22649439410a07f6e4e6c2facbb851e2e5ce6281b730a710cf607127b9c0d483`
+
 ## Key bindings (AeroSpace)
 
 `alt` = Option key.
